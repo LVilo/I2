@@ -1,0 +1,22 @@
+﻿<UserControl x:Class="Controls.UserComboBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             Background="{DynamicResource PrimaryColorBackgroundWindow}"
+             x:Name="root">
+
+    <StackPanel>
+        <!-- Заголовок -->
+        <Label Content="{Binding Header, ElementName=root}"
+               Panel.ZIndex="1"
+               FontSize="13"
+               Foreground="#FF6C7281"/>
+        <!-- добавлен альфа-канал для WPF -->
+
+        <!-- ComboBox -->
+        <ComboBox ItemsSource="{Binding UserItems, ElementName=root}"
+                  SelectedItem="{Binding UserSelectedItem, ElementName=root}"
+                  Width="{Binding UserWidth, ElementName=root}"/>
+    </StackPanel>
+</UserControl>

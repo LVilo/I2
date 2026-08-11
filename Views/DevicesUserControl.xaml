@@ -1,0 +1,42 @@
+﻿<UserControl x:Class="I2_TIK.Views.DevicesUserControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" 
+             Background="{DynamicResource PrimaryColorBackgroundWindow}"
+             xmlns:vm="clr-namespace:ViewModels"
+             xmlns:local="clr-namespace:Controls">
+
+    <UserControl.Resources>
+        <vm:DevicesViewModel x:Key="DevicesViewModel"/>
+    </UserControl.Resources>
+
+    <UserControl.DataContext>
+        <StaticResource ResourceKey="DevicesViewModel"/>
+    </UserControl.DataContext>
+    
+    
+    <GroupBox Header="Устройства" Width="232">
+        <Grid>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Button Grid.Row="0"
+				Command="{Binding UpdatesPortsCommand}"
+				Content="Обновить порты"
+				Width="{Binding SG.WidthBorder}">
+            </Button>
+
+            <local:DeviceControl DataContext="{Binding SG}" Grid.Row="1"/>
+            <local:DeviceControl DataContext="{Binding PW}" Grid.Row="2"/>
+            <local:DeviceControl DataContext="{Binding Fan}" Grid.Row="3"/>
+        </Grid>
+    </GroupBox>
+    
+</UserControl>

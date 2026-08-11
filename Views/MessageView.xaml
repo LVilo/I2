@@ -1,0 +1,52 @@
+﻿<Window x:Class="KoardTest.Views.MessageView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:KoardTest.Views"
+        mc:Ignorable="d"
+        Title="{Binding Title}" SizeToContent="WidthAndHeight" MaxWidth="400"
+        xmlns:vm="clr-namespace:DialogViewModels"
+        ResizeMode="NoResize">
+    <Window.Resources>
+        <vm:ConfirmDialogViewModel x:Key="ConfirmDialogViewModel"/>
+    </Window.Resources>
+
+    <Window.DataContext>
+        <StaticResource ResourceKey="ConfirmDialogViewModel"/>
+    </Window.DataContext>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}"/>
+        <KeyBinding Key="Enter" Command="{Binding ConfirmCommand}"/>
+    </Window.InputBindings>
+    <Border Margin="10" ClipToBounds="True">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Строка с сообщением -->
+            <Border Grid.Row="0" 
+                Padding="20" 
+                Margin="0,0,0,10">
+                <!-- отступ снизу заменяет RowSpacing -->
+                <TextBlock Text="{Binding Messege}" 
+                       TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Строка с кнопкой -->
+            <Border Grid.Row="1">
+                <StackPanel Orientation="Horizontal" 
+                        HorizontalAlignment="Center">
+                    <Button Content="{Binding ConfirmText}" 
+                        Command="{Binding ConfirmCommand}"
+                        Margin="5,0,5,0"
+                        Width="50"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

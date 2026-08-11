@@ -1,0 +1,46 @@
+﻿<UserControl x:Class="Controls.DeviceControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Controls"
+             mc:Ignorable="d" 
+             Background="{DynamicResource PrimaryColorBackgroundWindow}"
+             xmlns:vm="clr-namespace:ViewModels.DevicesViewModels">
+    
+    <UserControl.Resources>
+        <vm:ExampleViewModel x:Key="ExampleViewModel"/>
+    </UserControl.Resources>
+
+    <UserControl.DataContext>
+        <StaticResource ResourceKey="ExampleViewModel"/>
+    </UserControl.DataContext>
+
+    <GroupBox Header="{Binding HeaderText}" Width="220" Height="80">
+        <StackPanel>
+            <ComboBox Grid.Row="0" Grid.Column="1" Margin="2,0,2,5"
+                      SelectedItem="{Binding PortItem}"
+		              ItemsSource="{Binding Ports}"
+		              Height="25"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0"
+				IsEnabled="{Binding IsEnabled}"
+		Command="{Binding ClosePortCommand}"
+				Content="{Binding CloseText}"
+				Width="{Binding WidthControl}"
+            Height="{Binding HeightControl}"/>
+                <Button Grid.Column="1"
+				Command="{Binding OpenPortCommand}"
+				IsEnabled="{Binding IsEnabled}"
+				Content="{Binding OpenText}"
+				Width="{Binding WidthControl}"
+                Height="{Binding HeightControl}"/>
+            </Grid>
+        </StackPanel>
+        
+    </GroupBox>
+</UserControl>
