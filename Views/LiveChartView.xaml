@@ -9,6 +9,7 @@
         Background="{DynamicResource PrimaryColorBackgroundWindow}"
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
         xmlns:draw="clr-namespace:LiveChartsCore.SkiaSharpView.Drawing.Geometries;assembly=LiveChartsCore.SkiaSharpView"
+        xmlns:controls="clr-namespace:Controls"
         >
 
     <UserControl.DataContext>
@@ -20,13 +21,14 @@
         <DockPanel>
             <Border BorderThickness="0,0,1,0" BorderBrush="LightGray">
                 <StackPanel Width="95">
-                    <Button Content="Параметры" Command="{Binding OpenParametersCommand}" />
+                    <Button Content="Параметры" Command="{Binding OpenParametersCommand}" IsEnabled="{Binding Enabled}"/>
                     <Button Content="Старт" Command="{Binding StartCommand}" IsEnabled="{Binding Enabled}"/>
                     <Button Content="Стоп" Command="{Binding StopCommand}"/>
                     <Button Content="Тестирование" Command="{Binding TestCommand}" IsEnabled="{Binding Enabled}"/>
                     <Button Content="Добавить точки" Command="{Binding EditCommand}" IsEnabled="{Binding Enabled}"/>
                     <Button Content="Сохранить файл" Command="{Binding SaveFileCommand}" IsEnabled="{Binding Enabled}"/>
                     <Button Content="Загрузить файл" Command="{Binding LoadFileCommand}" IsEnabled="{Binding Enabled}"/>
+                    <controls:UserTextBox Header="Амплитуда" Text="{Binding Amplitude}" TextFilterType="OnlyFloatAndSignMinus" IsEnabled="{Binding Enabled}"/>
                 </StackPanel>
             </Border>
             <Grid>

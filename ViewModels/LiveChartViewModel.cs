@@ -114,7 +114,7 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Yellow },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Yellow },
                 },
                 new XamlLineSeries<double>
                 {
@@ -128,7 +128,7 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Red },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Red },
                 },
                 new XamlLineSeries<double>
                 {
@@ -142,25 +142,25 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Purple },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Purple },
                 },
             };
 
             // (Опционально) начальные данные
-                //AddDataPoint(1d, -45d);
-                //AddDataPoint(1d, -40d);
-                //AddDataPoint(2d, -35d);
-                //AddDataPoint(3d, -30d);
-                //AddDataPoint(4d, -25d);
-                //AddDataPoint(5d, -20d);
-                //AddDataPoint(6d, -15d);
-                //AddDataPoint(7d, -10d);
-                //AddDataPoint(8d, -5d);
-                //AddDataPoint(9d, 0d);
-                //for(double f = 1;f<110;f+=1)
-                //{
-                //    AddDataPoint(f, -36d);
-                //}
+            //AddDataPoint(1d, -45d);
+            //AddDataPoint(1d, -40d);
+            //AddDataPoint(2d, -35d);
+            //AddDataPoint(3d, -30d);
+            //AddDataPoint(4d, -25d);
+            //AddDataPoint(5d, -20d);
+            //AddDataPoint(6d, -15d);
+            //AddDataPoint(7d, -10d);
+            //AddDataPoint(8d, -5d);
+            //AddDataPoint(9d, 0d);
+            for (double f = 40; f < 60; f += 1d)
+            {
+                AddDataPoint(f, -20d);
+            }
 
             //AddDataPoint(10d, 5d);
             //AddDataPoint(11d, 10d);
@@ -173,8 +173,8 @@ namespace I2_TIK.ViewModels
             Labels.Add(freq.ToString("F3"));
             ValuesLine1.Add(dbm);
             ValuesLine2.Add(dbm1);
-            ValuesLine3.Add(dbm2);
-            Parameters.Add(new Calibrate { Freq = freq, Amplitude = dbm});
+            //ValuesLine3.Add(dbm2);
+            Parameters.Add(new Calibrate { Freq = freq, Amplitude = Amplitude - dbm});
         }
         public void ResetPoint()
         {
@@ -198,19 +198,19 @@ namespace I2_TIK.ViewModels
         {
             try
             {
-                if (await Devices.SG.IsOpened() is false) throw new Exception("Генератор не подключен");
-                if (await Devices.Fan.IsOpened() is false) throw new Exception("Усилитель не подключен");
+                if (Devices.sg.IsOpened() is false) throw new Exception("Генератор не подключен");
+                //if (await Devices.Fan.IsOpened() is false) throw new Exception("Усилитель не подключен");
                 if (await DevicesViewModel.PW1.PW.IsOpened() is false) throw new Exception("Измеритель мощности 1 не подключен");
-                if (await DevicesViewModel.PW2.PW.IsOpened() is false) throw new Exception("Измеритель мощности 2 не подключен");
+                //if (await DevicesViewModel.PW2.PW.IsOpened() is false) throw new Exception("Измеритель мощности 2 не подключен");
                 //await Dialog.ShowSaveFile($"n_{DateTime.Now:dd.MM.yy_HH:mm:ss}.csv");
                 //Parameters = new List<Calibrate>();
                 NewLiveChart(new List<Calibrate>());
                 Flag = true;
                 Enabled = false;
                 double freq = StartingFreq;
-                Devices.SG.VISA_USER_Set_Amplitude(-40);
-                Devices.SG.VISA_USER_Set_RF_En(true);
-                Devices.Fan.SetModeOutput(true);
+               await Devices.sg.VISA_USER_Set_Amplitude(-40);
+                await Devices.sg.VISA_USER_Set_RF_En(true);
+                //Devices.Fan.SetModeOutput(true);
 
                 while (Flag)
                 {
@@ -223,26 +223,26 @@ namespace I2_TIK.ViewModels
             }
             catch (TaskCanceledException ex) { }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
-            finally { Devices.SG.VISA_USER_Set_RF_En(false); Devices.Fan.SetModeOutput(false); Flag = false; Enabled = true; }
+            finally { await Devices.sg.VISA_USER_Set_RF_En(false); /*Devices.Fan.SetModeOutput(false);*/ Flag = false; Enabled = true; }
         }
         public async Task Calibrate(double freq)
         {
-            Devices.SG.VISA_USER_Set_Freq(freq);
+            await Devices.sg.VISA_USER_Set_Freq(freq);
             DevicesViewModel.PW1.PW.Set_Freq(freq);
 
             GetValues(DevicesViewModel.PW1.PW, out double dBm1);
-            double a = Devices.SG.VISA_USER_Get_Amplitude_Value();
+            double a = await Devices.sg.VISA_USER_Get_Amplitude_Value();
             double setdbm = a + (Amplitude - dBm1);
-            //Devices.SG.VISA_USER_Set_Amplitude(setdbm);
+            //Devices.sg.VISA_USER_Set_Amplitude(setdbm);
             for (int i = 0; i < 30; i++)
             {
-                Devices.SG.VISA_USER_Set_Amplitude(Math.Round(setdbm,4));
+               await Devices.sg.VISA_USER_Set_Amplitude(Math.Round(setdbm,4));
                 await Task.Delay(Delay);
                 GetValues(DevicesViewModel.PW1.PW, out dBm1);
-                GetValues(DevicesViewModel.PW2.PW, out double dBm2);
+                //GetValues(DevicesViewModel.PW2.PW, out double dBm2);
                 if (Math.Abs(Amplitude - dBm1) <= 0.2)
                 {
-                    AddDataPoint(freq, setdbm, dBm1,dBm2);
+                    AddDataPoint(freq, setdbm, dBm1,0);
                     return;
                 }
                 setdbm = setdbm + (Amplitude - dBm1);
@@ -260,41 +260,41 @@ namespace I2_TIK.ViewModels
         {
             try
             {
-                if (await Devices.SG.IsOpened() is false) throw new Exception("Генератор не подключен");
-                if (await Devices.Fan.IsOpened() is false) throw new Exception("Усилитель не подключен");
+                if (Devices.sg.IsOpened() is false) throw new Exception("Генератор не подключен");
+                //if (await Devices.Fan.IsOpened() is false) throw new Exception("Усилитель не подключен");
                 if (await DevicesViewModel.PW1.PW.IsOpened() is false) throw new Exception("Измеритель мощности 1 не подключен");
-                if (await DevicesViewModel.PW2.PW.IsOpened() is false) throw new Exception("Измеритель мощности 2 не подключен");
+                //if (await DevicesViewModel.PW2.PW.IsOpened() is false) throw new Exception("Измеритель мощности 2 не подключен");
                 List<Calibrate> test = new List<Calibrate>();
                 test.AddRange(Parameters);
                 //Parameters = await GetObjectCSV();
                 //ResetPoint();
                 Flag = true;
                 Enabled = false;
-                Devices.SG.VISA_USER_Set_RF_En(true);
-                Devices.Fan.SetModeOutput(true);
+                await Devices.sg.VISA_USER_Set_RF_En(true);
+                //Devices.Fan.SetModeOutput(true);
                 NewLiveChart(new List<Calibrate>());
 
                 foreach (var item in test)
                 {
                     if (Flag is false) return;
-                    Devices.SG.VISA_USER_Set_Freq(item.Freq);
-                    Devices.SG.VISA_USER_Set_Amplitude(item.Amplitude);
+                    await Devices.sg.VISA_USER_Set_Freq(item.Freq);
+                   await Devices.sg.VISA_USER_Set_Amplitude(Amplitude - item.Amplitude);
                     
                     DevicesViewModel.PW1.PW.Set_Freq(item.Freq);
                     await Task.Delay(Delay);
                     GetValues(DevicesViewModel.PW1.PW, out double dbm);
-                    GetValues(DevicesViewModel.PW2.PW, out double dbm2);
+                    //GetValues(DevicesViewModel.PW2.PW, out double dbm2);
                     //V = Math.Round(V_0 * Math.Pow(10, dbm / 20.0),6);
                     //await LogerViewModel.Instance.Write($"{V}");
                     //DevicesViewModel.PW1.PW.Set_Unit(1);
                     //string result = DevicesViewModel.PW1.PW.Get_Power_Average();
                     //LogerViewModel.Instance.Write($"{result}");
-                    AddDataPoint(item.Freq, item.Amplitude, dbm, dbm2);
+                    AddDataPoint(item.Freq, item.Amplitude, dbm, 0);
                 }
             }
             catch (TaskCanceledException ex){ }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
-            finally { Devices.SG.VISA_USER_Set_RF_En(false); Devices.Fan.SetModeOutput(false); Flag = false; Enabled = true; }
+            finally { await Devices.sg.VISA_USER_Set_RF_En(false); /*Devices.Fan.SetModeOutput(false);*/ Flag = false; Enabled = true; }
         }
         private async Task<List<Calibrate>> GetObjectCSV()
         {
@@ -319,7 +319,7 @@ namespace I2_TIK.ViewModels
                     param.Add(new Calibrate
                     {
                         Freq = Convert.ToDouble(items[0]),
-                        Amplitude = Convert.ToDouble(items[1])
+                        Amplitude =  Convert.ToDouble(items[1])
                     });
                 }
                 catch (Exception ex){ throw new Exception("Неправильный формат файла"); }
