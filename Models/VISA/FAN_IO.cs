@@ -4,6 +4,13 @@ namespace FAN_IO_Pad
 {
     public class FAN_IO : VISA_Instrument
     {
+        public void SetModeOutput(bool mode)
+        {
+            Set_Pin1(mode);
+            Set_Pin2(mode);
+            Set_Pin3(mode);
+            Set_Pin4(mode);
+        }
         public string Set_Pin1(bool v)
         {
             if (v)
@@ -73,6 +80,7 @@ namespace FAN_IO_Pad
         {
             return Dev_Set("FAN?\n");
         }
+        
     }
 }
 

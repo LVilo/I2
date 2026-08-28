@@ -45,14 +45,14 @@ namespace Controls
         }
 
         // Ширина – двусторонняя привязка по умолчанию
-        public static readonly DependencyProperty UserWidthProperty =
-            DependencyProperty.Register(nameof(UserWidth), typeof(double), typeof(UserComboBox),
-                new FrameworkPropertyMetadata(70d, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+        //public static readonly DependencyProperty UserWidthProperty =
+        //    DependencyProperty.Register(nameof(UserWidth), typeof(double), typeof(UserComboBox),
+        //        new FrameworkPropertyMetadata(70d, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
-        public double UserWidth
-        {
-            get => (double)GetValue(UserWidthProperty);
-            set => SetValue(UserWidthProperty, value);
-        }
+        //public double UserWidth
+        //{
+        //    get => (double)GetValue(UserWidthProperty);
+        //    set => SetValue(UserWidthProperty, value);
+        //}
     }
 }

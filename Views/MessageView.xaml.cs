@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace KoardTest.Views
+namespace I2_TIK.Views
 {
     /// <summary>
     /// Логика взаимодействия для MessageView.xaml

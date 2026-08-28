@@ -1,17 +1,25 @@
+﻿using LSI_CS_Assembly.VISA;
 using System;
-using LSI_CS_Assembly.VISA;
+using System.Globalization;
 
 namespace LSI_CS_Controls.Production
 {
 	public class LSI_PowerMeter : LSI_Power_Meter_Base
 	{
+		int attempt = 10;
 		public bool Set_Work_Mode(int mode)
 		{
-			if (mode == 1)
+			bool setter = false;
+			for (int i = 0; i < attempt; i++)
 			{
-				return Dev_Set("MODE PULS") == "Succeed\n";
+				if (mode == 1)
+				{
+					setter = Dev_Set("MODE PULS") == "Succeed\n";
+				}
+				else setter = Dev_Set("MODE AVG") == "Succeed\n";
+				if (setter) return true;
 			}
-			return Dev_Set("MODE AVG") == "Succeed\n";
+			throw new Exception("Не удалось выставить частоту");
 		}
 
 		public string Get_Work_Mode()
@@ -21,8 +29,13 @@ namespace LSI_CS_Controls.Production
 
 		public bool Set_Freq(double f)
 		{
-			VISA_TM.Printf(m_Ins_Handle, "FREQ " + f + "\n");
-			return VISA_TM.Scanf(m_Ins_Handle) == "Succeed\n";
+			for(int i = 0; i<attempt;i++)
+			{
+                VISA_TM.Printf(m_Ins_Handle, $"FREQ {f}\n".Replace(',', '.'));
+				if (VISA_TM.Scanf(m_Ins_Handle).Contains("Succeed")) return true;
+				Thread.Sleep(20);
+            }
+			throw new Exception("Не удалось выставить частоту");
 		}
 
 		public string Get_Freq()
@@ -34,15 +47,19 @@ namespace LSI_CS_Controls.Production
 
 		public bool Set_Unit(int idx)
 		{
-			if (idx == 0)
+			for (int i = 0; i < attempt; i++)
 			{
-				VISA_TM.Printf(m_Ins_Handle, "UNIT DBM\n");
+				if (idx == 0)
+				{
+					VISA_TM.Printf(m_Ins_Handle, "UNIT DBM\n");
+				}
+				else
+				{
+					VISA_TM.Printf(m_Ins_Handle, "UNIT WATT\n");
+				}
+				if (VISA_TM.Scanf(m_Ins_Handle) == "Succeed\n") return true;
 			}
-			else
-			{
-				VISA_TM.Printf(m_Ins_Handle, "UNIT WATT\n");
-			}
-			return VISA_TM.Scanf(m_Ins_Handle) == "Succeed\n";
+			throw new Exception("Не удалось выставить Unit");
 		}
 
 		public string Get_Unit()
@@ -51,8 +68,17 @@ namespace LSI_CS_Controls.Production
 			string text = VISA_TM.Scanf(m_Ins_Handle);
 			return text.Replace("\n", "");
 		}
-
-		public string Get_Power_Average()
+		public double Get_dBm()
+		{
+			Set_Unit(0);
+			return Get_Power_Average_Value();
+		}
+        public double Get_W()
+        {
+            Set_Unit(1);
+            return Get_Power_Average_Value();
+        }
+        public string Get_Power_Average()
 		{
 			if (!IsConnected)
 			{
@@ -85,37 +111,36 @@ namespace LSI_CS_Controls.Production
 				return -999.0;
 			default:
 			{
-				if (text.Contains(" dBm\n"))
+				if (text.Contains(" dBm"))
 				{
-					text = text.Replace(" dBm\n", "");
+					text = text.Replace(" dBm", "");
 				}
-				if (text.Contains(" dBmV\n"))
+				if (text.Contains(" dBmV"))
 				{
-					text = text.Replace(" dBmV\n", "");
+					text = text.Replace(" dBmV", "");
 				}
-				if (text.Contains(" dBuV\n"))
+				if (text.Contains(" dBuV"))
 				{
-					text = text.Replace(" dBuV\n", "");
+					text = text.Replace(" dBuV", "");
 				}
-				if (text.Contains(" mW\n"))
+				if (text.Contains(" mW"))
 				{
-					text = text.Replace(" mW\n", "");
+					text = text.Replace(" mW", "");
 				}
-				if (text.Contains(" uW\n"))
+				if (text.Contains(" uW"))
 				{
-					text = text.Replace(" uW\n", "");
+					text = text.Replace(" uW", "");
 				}
-				if (text.Contains(" nW\n"))
+				if (text.Contains(" nW"))
 				{
-					text = text.Replace(" nW\n", "");
+					text = text.Replace(" nW", "");
 				}
-				if (text.Contains(" pW\n"))
+				if (text.Contains(" pW"))
 				{
-					text = text.Replace(" pW\n", "");
+					text = text.Replace(" pW", "");
 				}
-				double result = -15.0;
-				double.TryParse(text, out result);
-				return result;
+				//double result = -15.0;
+				return Convert.ToDouble(text.Replace('.',',').Replace("\n",""), new CultureInfo("ru-RU"));
 			}
 			}
 		}
@@ -326,5 +351,6 @@ namespace LSI_CS_Controls.Production
 			VISA_TM.Printf(m_Ins_Handle, "CLR\n");
 			return VISA_TM.Scanf(m_Ins_Handle) == "Succeed\n";
 		}
-	}
+        
+    }
 }

@@ -10,17 +10,5 @@ namespace I2_TIK
     /// </summary>
     public partial class App : Application
     {
-        public App()
-        {
-            try
-            {
-                OS system = OS.Detect();
-                system.CheckDrivers();
-            }
-            catch (Exception ex)
-            {
-                OS.MessageBox(IntPtr.Zero, ex.Message, "Ошибка", 0x00000010 | 0x00000000);
-            }
-        }
     }
 }

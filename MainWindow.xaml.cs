@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using Service;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using ViewModels;
 
 namespace I2_TIK
 {
@@ -19,11 +21,18 @@ namespace I2_TIK
         public MainWindow()
         {
             InitializeComponent();
+            this.Closing += MainWindow_Closing;
+            Dialog.DialogService = new DialogService(this);
+
         }
         private void WriteTextCommand(object? sender, TextChangedEventArgs e)
         {
             var len = LogTextBox.Text?.Length ?? 0;
             LogTextBox.CaretIndex = len;
+        }
+        private async void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            await MainWindowViewModel.Closing();
         }
     }
 }

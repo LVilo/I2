@@ -11,7 +11,8 @@
                FontSize="11"
                Foreground="#FF6C7281"
                HorizontalAlignment="Left" Margin="0" Padding="0"/>
-        <TextBox Text="{Binding Text, ElementName=root, Mode=TwoWay}"
+        <TextBox x:Name="textBox"
+            Text="{Binding Text, ElementName=root, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
                  TextChanged="OnTextBoxTextChanged"/>
     </StackPanel>
 </UserControl>

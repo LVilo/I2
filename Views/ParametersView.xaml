@@ -1,0 +1,29 @@
+﻿<Window x:Class="I2_TIK.Views.ParametersView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Параметры"
+        SizeToContent="WidthAndHeight"
+        xmlns:local="clr-namespace:Controls"
+        xmlns:vm="clr-namespace:DialogViewModels"
+        ResizeMode="NoResize"
+        
+        >
+    <Window.Resources>
+        <vm:ParametersViewModel x:Key="ParametersViewModel"/>
+    </Window.Resources>
+
+    <Window.DataContext>
+        <StaticResource ResourceKey="ParametersViewModel"/>
+    </Window.DataContext>
+    <StackPanel Margin="5">
+        <local:UserTextBox Header="Амплитуда (dBm)" Text="{Binding Amplitude}" TextFilterType="OnlyFloatAndSignMinus"/>
+        <local:UserTextBox Header="Размах (В)" Text="{Binding V}" TextFilterType="OnlyFloat" IsEnabled="False"/>
+        <local:UserTextBox Header="Начальная частота (МГц)" Text="{Binding StartingFreq}" TextFilterType="OnlyFloat"/>
+        <local:UserTextBox Header="Конечная частота (МГц)" Text="{Binding EndingFreq}" TextFilterType="OnlyFloat"/>
+        <local:UserTextBox Header="Шаг (МГц)" Text="{Binding Step}" TextFilterType="OnlyFloat"/>
+        <Button Content="{Binding ConfirmText}" Margin="0,5,0,0" Command="{Binding ConfirmCommand}"/>
+    </StackPanel>
+</Window>

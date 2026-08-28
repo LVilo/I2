@@ -6,17 +6,22 @@
              Background="{DynamicResource PrimaryColorBackgroundWindow}"
              x:Name="root">
 
-    <StackPanel>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
         <!-- Заголовок -->
-        <Label Content="{Binding Header, ElementName=root}"
+        <TextBlock Grid.Row="0"
+            Text="{Binding Header, ElementName=root}"
                Panel.ZIndex="1"
                FontSize="13"
                Foreground="#FF6C7281"/>
         <!-- добавлен альфа-канал для WPF -->
 
         <!-- ComboBox -->
-        <ComboBox ItemsSource="{Binding UserItems, ElementName=root}"
-                  SelectedItem="{Binding UserSelectedItem, ElementName=root}"
-                  Width="{Binding UserWidth, ElementName=root}"/>
-    </StackPanel>
+        <ComboBox Grid.Row="1"
+            ItemsSource="{Binding UserItems, ElementName=root}"
+                  SelectedItem="{Binding UserSelectedItem, ElementName=root}"/>
+    </Grid>
 </UserControl>

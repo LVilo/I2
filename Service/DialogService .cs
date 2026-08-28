@@ -1,5 +1,6 @@
 ﻿using DialogViewModels;
-using KoardTest.Views;
+using I2_TIK.Views;
+using Models;
 using System;
 using System.Threading.Tasks;
 using System.Windows;
@@ -23,6 +24,16 @@ namespace Service
         public async Task ShowMessageAsync(DialogViewModel vm)
         {
             var dialog = new MessageView(); // должно быть WPF-окно
+            await Show(dialog, vm);
+        }
+        public async Task ShowParametersAsync(DialogViewModel vm)
+        {
+            var dialog = new ParametersView(); // должно быть WPF-окно
+            await Show(dialog, vm);
+        }
+        public async Task ShowEditLiveChartAsync(DialogViewModel vm)
+        {
+            var dialog = new EditLiveChartView(); // должно быть WPF-окно
             await Show(dialog, vm);
         }
 

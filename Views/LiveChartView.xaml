@@ -1,0 +1,59 @@
+﻿<UserControl x:Class="I2_TIK.Views.LiveChartView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:I2_TIK.ViewModels"
+        mc:Ignorable="d"
+        Height="450" Width="800"
+        Background="{DynamicResource PrimaryColorBackgroundWindow}"
+        xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        xmlns:draw="clr-namespace:LiveChartsCore.SkiaSharpView.Drawing.Geometries;assembly=LiveChartsCore.SkiaSharpView"
+        >
+
+    <UserControl.DataContext>
+        <local:LiveChartViewModel/>
+    </UserControl.DataContext>
+    
+    
+    <Grid>
+        <DockPanel>
+            <Border BorderThickness="0,0,1,0" BorderBrush="LightGray">
+                <StackPanel Width="95">
+                    <Button Content="Параметры" Command="{Binding OpenParametersCommand}" />
+                    <Button Content="Старт" Command="{Binding StartCommand}" IsEnabled="{Binding Enabled}"/>
+                    <Button Content="Стоп" Command="{Binding StopCommand}"/>
+                    <Button Content="Тестирование" Command="{Binding TestCommand}" IsEnabled="{Binding Enabled}"/>
+                    <Button Content="Добавить точки" Command="{Binding EditCommand}" IsEnabled="{Binding Enabled}"/>
+                    <Button Content="Сохранить файл" Command="{Binding SaveFileCommand}" IsEnabled="{Binding Enabled}"/>
+                    <Button Content="Загрузить файл" Command="{Binding LoadFileCommand}" IsEnabled="{Binding Enabled}"/>
+                </StackPanel>
+            </Border>
+            <Grid>
+                <!--<DockPanel Height="30" VerticalAlignment="Top">
+                    <Label Content="Файл:" />
+                    <Label Content="{Binding FileName}"/>
+                </DockPanel>-->
+                <lvc:CartesianChart Series="{Binding Series, UpdateSourceTrigger=PropertyChanged}" ZoomMode="X" Margin="0,30,0,0">
+                    <!-- Оси X -->
+                    <lvc:CartesianChart.XAxes>
+                        <lvc:AxesCollection>
+                            <lvc:XamlAxis Labels="{Binding Labels}"
+                                          AxisName="Частота"/>
+                            <!-- Форматирование -->
+                        </lvc:AxesCollection>
+                    </lvc:CartesianChart.XAxes>
+
+                    <!-- Оси Y -->
+                    <lvc:CartesianChart.YAxes>
+                        <lvc:AxesCollection>
+                            <!-- Ось для dBm (индекс 0) -->
+                            <lvc:XamlAxis AxisName="dBm" />
+                        </lvc:AxesCollection>
+                    </lvc:CartesianChart.YAxes>
+                </lvc:CartesianChart>
+            </Grid>
+        </DockPanel>
+        
+    </Grid>
+</UserControl>

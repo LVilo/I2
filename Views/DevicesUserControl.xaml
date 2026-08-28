@@ -25,6 +25,7 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
             <Button Grid.Row="0"
@@ -34,8 +35,9 @@
             </Button>
 
             <local:DeviceControl DataContext="{Binding SG}" Grid.Row="1"/>
-            <local:DeviceControl DataContext="{Binding PW}" Grid.Row="2"/>
-            <local:DeviceControl DataContext="{Binding Fan}" Grid.Row="3"/>
+            <local:DeviceControl DataContext="{Binding PW1}" Grid.Row="2"/>
+            <local:DeviceControl DataContext="{Binding PW2}" Grid.Row="3"/>
+            <local:DeviceControl DataContext="{Binding Fan}" Grid.Row="4"/>
         </Grid>
     </GroupBox>
     

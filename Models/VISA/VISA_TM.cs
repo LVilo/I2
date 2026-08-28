@@ -1,3 +1,4 @@
+﻿using LSI_CS_Controls.Production;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -117,8 +118,9 @@ namespace LSI_CS_Assembly.VISA
 
 		public static bool Printf(int dev, string str)
 		{
+			Loger.Instance.Write($"Visa << {str}");
 			if (VISA32.viPrintf(dev, str) != 0)
-			{
+            {
 				return false;
 			}
 			return true;
@@ -176,7 +178,8 @@ namespace LSI_CS_Assembly.VISA
 				}
 				num++;
 			}
+			Loger.Instance.Write($"Visa >> {text}");
 			return text;
-		}
+        }
 	}
 }

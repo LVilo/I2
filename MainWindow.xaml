@@ -8,10 +8,37 @@
         xmlns:vm="clr-namespace:ViewModels"
         Title="{Binding Title}" SizeToContent="WidthAndHeight"
         Background="{DynamicResource PrimaryColorBackgroundWindow}"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        xmlns:viewModels="clr-namespace:ViewModels.DevicesViewModels"
         >
-    
+
     <Window.Resources>
         <vm:MainWindowViewModel x:Key="MainWindowViewModel"/>
+
+
+        <!-- Селектор шаблонов для параметров -->
+        <viewModels:ParameterTemplateSelector x:Key="paramSelector">
+            <viewModels:ParameterTemplateSelector.DoubleTemplate>
+                <DataTemplate>
+                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                </DataTemplate>
+            </viewModels:ParameterTemplateSelector.DoubleTemplate>
+            <viewModels:ParameterTemplateSelector.BoolTemplate>
+                <DataTemplate>
+                    <CheckBox IsChecked="{Binding Value, Mode=TwoWay}" VerticalAlignment="Center"/>
+                </DataTemplate>
+            </viewModels:ParameterTemplateSelector.BoolTemplate>
+            <viewModels:ParameterTemplateSelector.StringTemplate>
+                <DataTemplate>
+                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                </DataTemplate>
+            </viewModels:ParameterTemplateSelector.StringTemplate>
+            <viewModels:ParameterTemplateSelector.DefaultTemplate>
+                <DataTemplate>
+                    <TextBox Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="80"/>
+                </DataTemplate>
+            </viewModels:ParameterTemplateSelector.DefaultTemplate>
+        </viewModels:ParameterTemplateSelector>
     </Window.Resources>
 
     <Window.DataContext>
@@ -19,51 +46,152 @@
     </Window.DataContext>
 
     <Grid Margin="5">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-        
-        <local:DevicesUserControl DataContext="{Binding DevicesViewModel}" Height="290" Grid.Column="0"/>
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-            <TabControl>
-                <TabItem Header="SG">
-                    
-                </TabItem>
-                <TabItem Header="PW">
+        <TabControl>
+            <TabItem Header="Подключение устройств">
+                <local:DevicesUserControl DataContext="{Binding DevicesViewModel}" Grid.Column="0"/>
 
-                </TabItem>
-                <TabItem Header="Fan">
-
-                </TabItem>
-            </TabControl>
-
-            <Grid Grid.Row="1" Width="263" Height="168"  HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                <Button Content="X" Command="{Binding ClearLogCommand}"
-            VerticalAlignment="Bottom" HorizontalAlignment="Right"
-            MinHeight="20" Height="25" Padding="0" Width="25" MinWidth="20"
-            Panel.ZIndex="1"/>
-                <TextBox Name="LogTextBox"
-            TextChanged="WriteTextCommand"
-            Focusable="False"
-            DataContext="{Binding LogerViewModel}"
-            Text="{Binding LogText}"
-             FontSize="12"
-             IsReadOnly="True"
-             AcceptsReturn="True"
-             AcceptsTab="True"
-             TextWrapping="Wrap"
-             BorderBrush="#A0A0A0"
-             HorizontalAlignment="Stretch"
-             VerticalContentAlignment="Top"
-            ScrollViewer.VerticalScrollBarVisibility="Hidden"
-            ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
-            </Grid>
-        </Grid>
-        
+            </TabItem>
+            <TabItem Header="SG" DataContext="{Binding DevicesViewModel.SG}">
+                <ScrollViewer Height="261">
+                    <ItemsControl ItemsSource="{Binding Commands}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type viewModels:CommandItem}">
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="2" Padding="4">
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,0,4"/>
+                                        <ItemsControl ItemsSource="{Binding Parameters}" Margin="0,0,0,4">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type viewModels:CommandParameter}">
+                                                    <StackPanel Orientation="Horizontal" Margin="2">
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                        <ContentControl Content="{Binding}" 
+                                                                    ContentTemplateSelector="{StaticResource paramSelector}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Выполнить" Command="{Binding ExecuteCommand}" 
+                                            HorizontalAlignment="Left" Padding="10,2"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="PW1" DataContext="{Binding DevicesViewModel.PW1}">
+                <ScrollViewer Height="261">
+                    <ItemsControl ItemsSource="{Binding Commands}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type viewModels:CommandItem}">
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="2" Padding="4">
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,0,4"/>
+                                        <ItemsControl ItemsSource="{Binding Parameters}" Margin="0,0,0,4">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type viewModels:CommandParameter}">
+                                                    <StackPanel Orientation="Horizontal" Margin="2">
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                        <ContentControl Content="{Binding}" 
+                                                ContentTemplateSelector="{StaticResource paramSelector}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Выполнить" Command="{Binding ExecuteCommand}" 
+                        HorizontalAlignment="Left" Padding="10,2"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="PW2" DataContext="{Binding DevicesViewModel.PW2}">
+                <ScrollViewer Height="261">
+                    <ItemsControl ItemsSource="{Binding Commands}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type viewModels:CommandItem}">
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="2" Padding="4">
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,0,4"/>
+                                        <ItemsControl ItemsSource="{Binding Parameters}" Margin="0,0,0,4">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type viewModels:CommandParameter}">
+                                                    <StackPanel Orientation="Horizontal" Margin="2">
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                        <ContentControl Content="{Binding}" 
+                                                                            ContentTemplateSelector="{StaticResource paramSelector}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Выполнить" Command="{Binding ExecuteCommand}" 
+                                                    HorizontalAlignment="Left" Padding="10,2"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Fan" DataContext="{Binding DevicesViewModel.Fan}">
+                <ScrollViewer Height="261">
+                    <ItemsControl ItemsSource="{Binding Commands}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type viewModels:CommandItem}">
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="2" Padding="4">
+                                    <StackPanel Orientation="Vertical">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="0,0,0,4"/>
+                                        <ItemsControl ItemsSource="{Binding Parameters}" Margin="0,0,0,4">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type viewModels:CommandParameter}">
+                                                    <StackPanel Orientation="Horizontal" Margin="2">
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                        <ContentControl Content="{Binding}" 
+                                                ContentTemplateSelector="{StaticResource paramSelector}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <Button Content="Выполнить" Command="{Binding ExecuteCommand}" 
+                        HorizontalAlignment="Left" Padding="10,2"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Log">
+                <Grid Grid.Row="1" Width="263" Height="256"  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,5,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="80*"/>
+                        <ColumnDefinition Width="183*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Content="X" Command="{Binding ClearLogCommand}"
+                                VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                                Height="20" Padding="0" Width="20"
+                                Panel.ZIndex="1" Grid.Column="1"/>
+                    <TextBox Name="LogTextBox"
+                                TextChanged="WriteTextCommand"
+                                Focusable="False"
+                                DataContext="{Binding LogerViewModel}"
+                                Text="{Binding LogText}"
+                                 FontSize="12"
+                                 IsReadOnly="True"
+                                 AcceptsReturn="True"
+                                 AcceptsTab="True"
+                                 TextWrapping="Wrap"
+                                 BorderBrush="#A0A0A0"
+                                 VerticalContentAlignment="Top"
+                                ScrollViewer.VerticalScrollBarVisibility="Hidden"
+                                ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.ColumnSpan="2"/>
+                </Grid>
+            </TabItem>
+            <TabItem Header="График">
+                <local:LiveChartView/>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>

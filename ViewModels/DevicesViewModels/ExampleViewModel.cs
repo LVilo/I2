@@ -15,6 +15,6 @@
         {
             return;
         }
-        public override bool IsOpened() => true;
+        public override async Task<bool> IsOpened() => true;
     }
 }

@@ -111,7 +111,7 @@ namespace Controls
                     FiltersTexts.FilterTextCore(sender, OnlyStr);
                     break;
             }
-
+            textBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
             RaiseEvent(new RoutedEventArgs(UserTextChangedEvent, this));
         }
     }

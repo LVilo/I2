@@ -1,4 +1,5 @@
-﻿using System;
+﻿using LSI_CS_Controls.Production;
+using System;
 using System.Linq;
 using System.Threading;
 
@@ -43,7 +44,6 @@ namespace LSI_CS_Assembly.VISA
 			}
 			IsConnected = false;
 		}
-
 		protected bool Send_CMD_With_Bytes(string cmd, byte[] dat, ushort idex, ushort len)
 		{
 			if (idex + len > dat.Length)
@@ -356,6 +356,7 @@ namespace LSI_CS_Assembly.VISA
 
 		protected string Dev_Set(string cmd)
 		{
+			Loger.Instance.Write($"{m_PathName} << {cmd}");
 			if (!IsConnected)
 			{
 				return "";
@@ -400,8 +401,9 @@ namespace LSI_CS_Assembly.VISA
 			{
 				text += "\n";
 			}
+			Loger.Instance.Write($"{m_PathName} >> {text}");
 			return text;
-		}
+        }
 
 		public virtual string Get_SN()
 		{
@@ -440,6 +442,12 @@ namespace LSI_CS_Assembly.VISA
 
 		public virtual void Close()
 		{
+
 		}
-	}
+        public async Task<bool> IsOpened()
+        {
+            string result = Get_IDN();
+            return string.IsNullOrEmpty(result) ? false : true;
+        }
+    }
 }

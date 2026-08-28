@@ -44,7 +44,7 @@ namespace Models
         public static string OnlyUInt16(string? str)
         {
             if (string.IsNullOrEmpty(str))
-                return "";
+                return "0";
 
             str = OnlyDigits(str);
             ushort result = ushort.MaxValue;
@@ -72,7 +72,7 @@ namespace Models
         public static string OnlyDigits(string? str)
         {
             if (string.IsNullOrEmpty(str))
-                return "";
+                return "0";
 
             var digitsOnly = new string(str.Where(char.IsDigit).ToArray());
             if (digitsOnly.Length > 20)
@@ -108,7 +108,7 @@ namespace Models
         public static string OnlyFloat(string? str)
         {
             if (string.IsNullOrEmpty(str))
-                return "";
+                return "0";
             str = str.Replace('.', ',');
             string filteredText = "";
             bool foundComma = false;
@@ -137,7 +137,7 @@ namespace Models
         public static string OnlyFloatAndSignMinus(string? str)
         {
             if (string.IsNullOrEmpty(str))
-                return "";
+                return "0";
 
             str = str.Replace('.', ',');
             string filteredText = "";
@@ -185,7 +185,7 @@ namespace Models
 
             if (filteredText == "-" || filteredText == "-,")
             {
-                return "";
+                return "0";
             }
 
             return filteredText;

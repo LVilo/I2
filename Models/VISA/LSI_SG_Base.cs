@@ -4,12 +4,17 @@ namespace LSI_CS_Controls.Production
 {
 	public class LSI_SG_Base : VISA_Instrument
 	{
-		public virtual string VISA_USER_Set_Freq(double xxMHz)
+		int attempt = 10;
+		public virtual void VISA_USER_Set_Freq(double xxMHz)
 		{
 			string text = "OUT:FREQ ";
-			text += xxMHz.ToString("");
+			text += xxMHz.ToString("").Replace(',', '.');
 			text += "\n";
-			return Dev_Set(text).Replace("\n", "");
+			for(int i = 0;i<attempt;i++)
+			{
+				if (Dev_Set(text).Replace("\n", "") is "Succeed") return;
+            }
+			throw new Exception("Не удалось выставить частоту");
 		}
 
 		public virtual string VISA_USER_Get_Freq()
@@ -19,21 +24,29 @@ namespace LSI_CS_Controls.Production
 			return text.Replace("\n", "");
 		}
 
-		public virtual string VISA_USER_Set_Amplitude(double xxdBm)
+		public virtual void VISA_USER_Set_Amplitude(double xxdBm)
 		{
 			string text = "OUT:AMPL ";
-			text += xxdBm.ToString("N2");
+			text += xxdBm.ToString("N2").Replace(',', '.');
 			text += "\n";
-			return Dev_Set(text);
-		}
+            for (int i = 0; i < attempt; i++)
+            {
+                if (Dev_Set(text).Replace("\n", "") is "Succeed") return;
+            }
+            throw new Exception("Не удалось выставить амплитуду");
+        }
 
 		public virtual string VISA_USER_Get_Amplitude()
 		{
 			string cmd = "OUT:AMPL?\n";
 			return Dev_Set(cmd).Replace("\n", "");
 		}
-
-		public virtual string VISA_USER_Set_RF_En(bool en)
+        public double VISA_USER_Get_Amplitude_Value()
+        {
+			string text = VISA_USER_Get_Amplitude();
+			return Convert.ToDouble(text.Replace('.',','));
+        }
+        public virtual string VISA_USER_Set_RF_En(bool en)
 		{
 			string cmd = ((!en) ? "OUT:RF 0\n" : "OUT:RF 1\n");
 			return Dev_Set(cmd).Replace("\n", "");

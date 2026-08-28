@@ -1,5 +1,8 @@
 ﻿using ReactiveUI;
 using ReactiveUI.Primitives;
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Reactive;
 using System.Text.Json.Serialization;
 
 namespace ViewModels.DevicesViewModels
@@ -19,7 +22,9 @@ namespace ViewModels.DevicesViewModels
             set { this.RaiseAndSetIfChanged(ref _HeaderText,value); }
         }
 
+        [JsonIgnore]
         public string CloseText { get; } = "Отключить";
+        [JsonIgnore]
         public string OpenText { get; } = "Подключить";
 
         public const string ClosedText = "Отключено";
@@ -47,25 +52,34 @@ namespace ViewModels.DevicesViewModels
             set { this.RaiseAndSetIfChanged(ref _PortItem, value); }
         }
 
-        protected string[]? _Ports = null;
-        public string[]? Ports
+        protected string?[] _Ports = null;
+        public string?[] Ports
         {
             get { return _Ports; }
             set
             {
+                if (value is null) return;
                 if (value.Contains(PortItem) is false) { PortItem = null; }
                 if (string.IsNullOrEmpty(PortItem) && value is not null) { PortItem = value.FirstOrDefault(); }
                 this.RaiseAndSetIfChanged(ref _Ports, value);
             }
         }
+        private ObservableCollection<CommandItem> _commands;
+        [JsonIgnore]
+        public ObservableCollection<CommandItem> Commands
+        {
+            get => _commands;
+            set => this.RaiseAndSetIfChanged(ref _commands, value);
+        }
         public DevicesContext()
         {
             OpenPortCommand = ReactiveCommand.CreateFromTask(OpenPort);
             ClosePortCommand = ReactiveCommand.CreateFromTask(ClosePort);
+            Commands = new ObservableCollection<CommandItem>();
         }
         protected abstract Task<bool> OpenPort_abstract();
         protected abstract Task ClosePort_abstract();
-        public abstract bool IsOpened();
+        public abstract Task<bool> IsOpened();
 
         public async Task OpenPort()
         {
@@ -77,7 +91,7 @@ namespace ViewModels.DevicesViewModels
                     throw new Exception($"Выбранный порт пуст. Повторно выберите порт для подключения устройства");
                 }
 
-                if (IsOpened())
+                if (await IsOpened())
                 {
                     await LogerViewModel.Instance.Write($"{PortItem} уже подключен.");
                     return;
@@ -111,8 +125,11 @@ namespace ViewModels.DevicesViewModels
             try
             {
                 IsEnabled = false;
-                await ClosePort_abstract();
-                await LogerViewModel.Instance.Write($"{PortItem} отключен.");
+                if(await IsOpened())
+                {
+                    await ClosePort_abstract();
+                    await LogerViewModel.Instance.Write($"{PortItem} отключен.");
+                }
                 HeaderText = HeaderText.Replace(OpenedText, ClosedText);
                 //DeviceStateColor = "#F0F0F0";
             }

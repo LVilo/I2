@@ -2,18 +2,31 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
-	  <PlatformTarget>x86</PlatformTarget>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
+	  <PlatformTarget>x64</PlatformTarget>
 	  <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+
+	  <PublishSingleFile>true</PublishSingleFile>
+	  <SelfContained>true</SelfContained>
+	  <!--<TrimMode>link</TrimMode>-->
+	  <!-- Удаляет неиспользуемый код -->
+	  <!--<EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>-->
+	  <!-- Сжимает файл -->
+	  
+	  
+	  <Version>1.0.0</Version>
+	  <AssemblyVersion>1.0.0.0</AssemblyVersion>
+	  <FileVersion>1.0.0.0</FileVersion>
+	  <InformationalVersion>1.0.0</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.5" />
     <PackageReference Include="ReactiveUI" Version="24.1.0" />
     <PackageReference Include="Serilog" Version="4.4.0" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
-    <PackageReference Include="System.IO.Ports" Version="10.0.10" />
     <PackageReference Include="System.Reactive" Version="7.0.0" />
   </ItemGroup>
 
