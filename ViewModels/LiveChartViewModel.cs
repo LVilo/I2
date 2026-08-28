@@ -114,7 +114,7 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Yellow },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Yellow },
                 },
                 new XamlLineSeries<double>
                 {
@@ -128,7 +128,7 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Red },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Red },
                 },
                 new XamlLineSeries<double>
                 {
@@ -142,25 +142,25 @@ namespace I2_TIK.ViewModels
                     
                    
                     // Форматирование подписи в тултипе
-                    Stroke = new SolidColorPaint { StrokeThickness = 1,Color=SKColors.Purple },
+                    Stroke = new SolidColorPaint { StrokeThickness = 0.1f,Color=SKColors.Purple },
                 },
             };
 
             // (Опционально) начальные данные
-                //AddDataPoint(1d, -45d);
-                //AddDataPoint(1d, -40d);
-                //AddDataPoint(2d, -35d);
-                //AddDataPoint(3d, -30d);
-                //AddDataPoint(4d, -25d);
-                //AddDataPoint(5d, -20d);
-                //AddDataPoint(6d, -15d);
-                //AddDataPoint(7d, -10d);
-                //AddDataPoint(8d, -5d);
-                //AddDataPoint(9d, 0d);
-                //for(double f = 1;f<110;f+=1)
-                //{
-                //    AddDataPoint(f, -36d);
-                //}
+            //AddDataPoint(1d, -45d);
+            //AddDataPoint(1d, -40d);
+            //AddDataPoint(2d, -35d);
+            //AddDataPoint(3d, -30d);
+            //AddDataPoint(4d, -25d);
+            //AddDataPoint(5d, -20d);
+            //AddDataPoint(6d, -15d);
+            //AddDataPoint(7d, -10d);
+            //AddDataPoint(8d, -5d);
+            //AddDataPoint(9d, 0d);
+            //for (double f = 40; f < 60; f += 1d)
+            //{
+            //    AddDataPoint(f, -20d);
+            //}
 
             //AddDataPoint(10d, 5d);
             //AddDataPoint(11d, 10d);
@@ -174,7 +174,7 @@ namespace I2_TIK.ViewModels
             ValuesLine1.Add(dbm);
             ValuesLine2.Add(dbm1);
             ValuesLine3.Add(dbm2);
-            Parameters.Add(new Calibrate { Freq = freq, Amplitude = dbm});
+            Parameters.Add(new Calibrate { Freq = freq, Amplitude = Amplitude - dbm});
         }
         public void ResetPoint()
         {
@@ -208,7 +208,7 @@ namespace I2_TIK.ViewModels
                 Flag = true;
                 Enabled = false;
                 double freq = StartingFreq;
-                Devices.SG.VISA_USER_Set_Amplitude(-40);
+               Devices.SG.VISA_USER_Set_Amplitude(-40);
                 Devices.SG.VISA_USER_Set_RF_En(true);
                 Devices.Fan.SetModeOutput(true);
 
@@ -242,7 +242,7 @@ namespace I2_TIK.ViewModels
                 GetValues(DevicesViewModel.PW2.PW, out double dBm2);
                 if (Math.Abs(Amplitude - dBm1) <= 0.2)
                 {
-                    AddDataPoint(freq, setdbm, dBm1,dBm2);
+                    AddDataPoint(freq, setdbm, dBm1, dBm2);
                     return;
                 }
                 setdbm = setdbm + (Amplitude - dBm1);
@@ -278,7 +278,7 @@ namespace I2_TIK.ViewModels
                 {
                     if (Flag is false) return;
                     Devices.SG.VISA_USER_Set_Freq(item.Freq);
-                    Devices.SG.VISA_USER_Set_Amplitude(item.Amplitude);
+                    Devices.SG.VISA_USER_Set_Amplitude(Amplitude - item.Amplitude);
                     
                     DevicesViewModel.PW1.PW.Set_Freq(item.Freq);
                     await Task.Delay(Delay);
@@ -319,7 +319,7 @@ namespace I2_TIK.ViewModels
                     param.Add(new Calibrate
                     {
                         Freq = Convert.ToDouble(items[0]),
-                        Amplitude = Convert.ToDouble(items[1])
+                        Amplitude =  Convert.ToDouble(items[1])
                     });
                 }
                 catch (Exception ex){ throw new Exception("Неправильный формат файла"); }
