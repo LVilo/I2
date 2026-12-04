@@ -9,8 +9,7 @@
         Title="{Binding Title}" SizeToContent="WidthAndHeight"
         Background="{DynamicResource PrimaryColorBackgroundWindow}"
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
-        xmlns:viewModels="clr-namespace:ViewModels.DevicesViewModels"
-        >
+        xmlns:viewModels="clr-namespace:ViewModels.DevicesViewModels">
 
     <Window.Resources>
         <vm:MainWindowViewModel x:Key="MainWindowViewModel"/>
@@ -46,11 +45,12 @@
     </Window.DataContext>
 
     <Grid Margin="5">
-        <TabControl>
-            <TabItem Header="Подключение устройств">
+        <TabControl
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch">
+            <!--<TabItem Header="Подключение устройств">
                 <local:DevicesUserControl DataContext="{Binding DevicesViewModel}" Grid.Column="0"/>
-
-            </TabItem>
+            </TabItem>-->
             <TabItem Header="SG" DataContext="{Binding DevicesViewModel.SG}">
                 <ScrollViewer Height="261">
                     <ItemsControl ItemsSource="{Binding Commands}">
@@ -189,8 +189,12 @@
                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" Grid.ColumnSpan="2"/>
                 </Grid>
             </TabItem>
-            <TabItem Header="График">
-                <local:LiveChartView/>
+            <TabItem Header="График"
+                     HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch">
+                <local:LiveChartView
+                    HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch"/>
             </TabItem>
         </TabControl>
     </Grid>

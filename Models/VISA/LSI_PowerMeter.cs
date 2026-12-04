@@ -1,4 +1,5 @@
-﻿using LSI_CS_Assembly.VISA;
+﻿using I2_TIK.ViewModels;
+using LSI_CS_Assembly.VISA;
 using System;
 using System.Globalization;
 
@@ -7,7 +8,44 @@ namespace LSI_CS_Controls.Production
 	public class LSI_PowerMeter : LSI_Power_Meter_Base
 	{
 		int attempt = 10;
-		public bool Set_Work_Mode(int mode)
+        public double V0_RMS { get; private set; }
+
+		public void SetV0(double V0_RMS)
+		{
+            this.V0_RMS = V0_RMS;
+        }
+        public LSI_PowerMeter(double V0_RMS)
+		{
+			SetV0(V0_RMS);
+        }
+		public double GetV_RMS()
+		{
+			double dBm = Get_dBm();
+		    return Math.Round(V0_RMS * Math.Pow(10d, Convert.ToDouble(dBm) / 20.0d), 6);
+        }
+		public double ConvertToRMS(double dBm)
+		{
+            return V0_RMS * Math.Pow(10d, Convert.ToDouble(dBm) / 20.0d);
+        }
+        public double GetV_PP()
+        {
+            double dBm = Get_dBm();
+            double RMS = ConvertToRMS(dBm);
+            return Math.Round(RMS * 2 * Math.Sqrt(2), 6);
+        }
+        public double GetV_A()
+        {
+            double dBm = Get_dBm();
+            double RMS = ConvertToRMS(dBm);
+            return Math.Round(RMS * Math.Sqrt(2), 6);
+        }
+        public double GetP()
+        {
+            double dBm = Get_dBm();
+            double RMS = ConvertToRMS(dBm);
+            return Math.Round(Math.Pow(RMS,2) / 50d, 6);
+        }
+        public bool Set_Work_Mode(int mode)
 		{
 			bool setter = false;
 			for (int i = 0; i < attempt; i++)

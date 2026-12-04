@@ -14,6 +14,8 @@ namespace I2_TIK.Models
     public class SaveConfig
     {
         public double? Vpp_0 { get; set; }
+        public double? PW1_V0 { get; set; }
+        public double? PW2_V0 { get; set; }
         public int? Delay { get; set; }
     }
 
@@ -49,9 +51,8 @@ namespace I2_TIK.Models
             var data = JsonSerializer.Deserialize<SaveConfig>(json);
 
             if (data == null) return;
-
-            LiveChartViewModel.V_0 = data.Vpp_0 ?? 10.4d;
-            LiveChartViewModel.Delay = data.Delay ?? 500;
+            LiveChartViewModel.V_0 = data.Vpp_0 ?? LiveChartViewModel.V_0;
+            LiveChartViewModel.Delay = data.Delay ?? LiveChartViewModel.Delay;
 
         }
     }

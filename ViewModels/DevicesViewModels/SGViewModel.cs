@@ -1,5 +1,4 @@
-﻿using I2_TIK.Models.DevicesModel;
-using LSI_CS_Controls.Production;
+﻿using LSI_CS_Controls.Production;
 using Models.DevicesModel;
 using ReactiveUI.Primitives;
 using Service;
@@ -38,6 +37,11 @@ namespace ViewModels.DevicesViewModels
             rfgetCmd.Parameters.Add(new CommandParameter("Включено", "", typeof(string)));
             Commands.Add(rfgetCmd);
 
+            var setMaxAmplCmd = new CommandItem("Установить максимальную амплитуду", SetMaxAmpl);
+            setMaxAmplCmd.Parameters.Add(new CommandParameter("Максимальная Амлитуда", Devices.sg.MaxAmpitude, typeof(double)));
+            //setMaxAmplCmd.Parameters.Add(new CommandParameter("Пароль", "", typeof(string)));
+            Commands.Add(setMaxAmplCmd);
+
             //var modeCmd = new CommandItem("Режим Волны", SetMode);
             //modeCmd.Parameters.Add(new CommandParameter("Тип", 0, typeof(int)));
             //Commands.Add(modeCmd);
@@ -66,38 +70,37 @@ namespace ViewModels.DevicesViewModels
         }
         protected override async Task<bool> OpenPort_abstract()
         {
-            //Devices.sg = new LSI_SG_Base();
-            //return await Devices.sg.Connect(PortItem);
-            Devices.sg = new Gen
-            {
-                PortName = PortItem,
-                BaudRate = 115200
-            };
-            return await Devices.sg.OpenPort();
+            Devices.sg = new LSI_SG_Base();
+            return await Devices.sg.Connect(PortItem);
+            //Devices.sg = new Gen
+            //{
+            //    PortName = PortItem,
+            //    BaudRate = 115200
+            //};
+            //return await Devices.sg.OpenPort();
         }
 
         protected override async Task ClosePort_abstract()
         {
-            await Devices.sg.VISA_USER_Set_RF_En(false);
-            //Devices.sg.VISA_USER_Set_ExternRef_En(false);
-            //await Devices.sg.DisConnect();
-            await Devices.sg.VISA_USER_Set_RF_En(false);
-            await Devices.sg.ClosePort();
+            Devices.sg.VISA_USER_Set_ExternRef_En(false);
+            await Devices.sg.DisConnect();
+            //await Devices.sg.VISA_USER_Set_RF_En(false);
+            //await Devices.sg.ClosePort();
         }
-        public override async Task<bool> IsOpened() => Devices.sg.IsOpened();
+        public override async Task<bool> IsOpened() => await Devices.sg.IsOpened();
 
         private async void ExecuteSetVisaFrequency(CommandItem cmd)
         {
             try
             {
-                if (!Devices.sg.IsOpened()) // проверка, что устройство открыто
+                if (!await Devices.sg.IsOpened()) // проверка, что устройство открыто
                 {
                     // Логируем ошибку или выбрасываем исключение
                     LogerViewModel.Instance.Write("Устройство не подключено");
                     return;
                 }
                 double freq = Convert.ToDouble(cmd.Parameters[0].Value);
-                await Devices.sg.VISA_USER_Set_Freq(freq);
+                Devices.sg.VISA_USER_Set_Freq(freq);
                 LogerViewModel.Instance.Write($"Частота установлена: {freq} МГц");
             }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
@@ -106,13 +109,13 @@ namespace ViewModels.DevicesViewModels
         {
             try
             {
-                if (!Devices.sg.IsOpened()) // проверка, что устройство открыто
+                if (!await Devices.sg.IsOpened()) // проверка, что устройство открыто
                 {
                     // Логируем ошибку или выбрасываем исключение
                     LogerViewModel.Instance.Write("Устройство не подключено");
                     return;
                 }
-                string result = await Devices.sg.VISA_USER_Get_Freq();
+                string result = Devices.sg.VISA_USER_Get_Freq();
                 cmd.Parameters[0].Value = result;
                 LogerViewModel.Instance.Write($"Частота установлена: {result} МГц");
             }
@@ -122,9 +125,9 @@ namespace ViewModels.DevicesViewModels
         {
             try
             {
-                if (!Devices.sg.IsOpened()) return;
+                if (!await Devices.sg.IsOpened()) return;
                 double power = Convert.ToDouble(cmd.Parameters[0].Value);
-                await Devices.sg.VISA_USER_Set_Amplitude(power);
+                Devices.sg.VISA_USER_Set_Amplitude(power);
                 LogerViewModel.Instance.Write($"Мощность установлена: {power} дБм");
             }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
@@ -133,8 +136,8 @@ namespace ViewModels.DevicesViewModels
         {
             try
             {
-                if (!Devices.sg.IsOpened()) return;
-                string power = await Devices.sg.VISA_USER_Get_Amplitude();
+                if (!await Devices.sg.IsOpened()) return;
+                string power = Devices.sg.VISA_USER_Get_Amplitude();
                 cmd.Parameters[0].Value = power;
                 LogerViewModel.Instance.Write($"Мощность установлена: {power} дБм");
             }
@@ -144,9 +147,9 @@ namespace ViewModels.DevicesViewModels
         {
             try
             {
-                if (!Devices.sg.IsOpened()) return;
+                if (!await Devices.sg.IsOpened()) return;
                 bool enable = Convert.ToBoolean(cmd.Parameters[0].Value);
-                await Devices.sg.VISA_USER_Set_RF_En(enable);
+                Devices.sg.VISA_USER_Set_RF_En(enable);
                 LogerViewModel.Instance.Write($"RF {(enable ? "включён" : "выключен")}");
             }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
@@ -155,12 +158,35 @@ namespace ViewModels.DevicesViewModels
         {
             try
             {
-                if (!Devices.sg.IsOpened()) return;
-                string enable = await Devices.sg.VISA_USER_Get_RF_En();
+                if (!await Devices.sg.IsOpened()) return;
+                string enable = Devices.sg.VISA_USER_Get_RF_En();
                 cmd.Parameters[0].Value = enable;
                 LogerViewModel.Instance.Write($"RF {enable}");
             }
             catch (Exception ex) { Dialog.ShowMessage(ex.Message); }
+        }
+        private async void SetMaxAmpl(CommandItem cmd)
+        {
+            try
+            {
+                //if (!Devices.sg.IsOpened()) return;
+                double MaxAmpl = Convert.ToDouble(cmd.Parameters[0].Value);
+                string password = "";
+                if (MaxAmpl > LSI_SG_Base.MaxPresetAmpitude)
+                {
+                    password = await Dialog.ShowPassword(); 
+                }
+                await Devices.sg.SetMaxAmlitude(MaxAmpl,password);
+                cmd.Parameters[0].Value = Devices.sg.MaxAmpitude;
+                //string enable = await Devices.sg.VISA_USER_Get_RF_En();
+                //cmd.Parameters[0].Value = enable;
+                LogerViewModel.Instance.Write($"MaxAmpl {MaxAmpl}");
+            }
+            catch (Exception ex)
+            { 
+                Dialog.ShowMessage(ex.Message); 
+                cmd.Parameters[0].Value = Devices.sg.MaxAmpitude;
+            }
         }
         //private async void SetMode(CommandItem cmd)
         //{

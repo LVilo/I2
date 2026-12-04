@@ -39,7 +39,7 @@ namespace DialogViewModels
             ConfirmCommand = ReactiveCommand.CreateFromTask(Confirm);
             CancelCommand = ReactiveCommand.CreateFromTask(Cancel);
         }
-        protected virtual bool MethodAfterClickConfirm()
+        protected virtual async Task<bool> MethodAfterClickConfirm()
         {
             return true;
         }
@@ -53,7 +53,7 @@ namespace DialogViewModels
         public async Task Confirm()
         {
             //было создано для валидации значений в ParamCNVDialogViewModel
-            if (MethodAfterClickConfirm() is true) await Close(true);
+            if (await MethodAfterClickConfirm() is true) await Close(true);
         }
         public async Task Cancel()
         {

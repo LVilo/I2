@@ -128,9 +128,9 @@ namespace Models
                 if (filteredText.Length == 9) break;
             }
             int commaIndex = filteredText.IndexOf(',');
-            if (commaIndex != -1 && filteredText.Length - commaIndex > 4) // 3, потому что один символ для запятой
+            if (commaIndex != -1 && filteredText.Length - commaIndex > 7) // 3, потому что один символ для запятой
             {
-                filteredText = filteredText[..(commaIndex + 4)];
+                filteredText = filteredText[..(commaIndex + 7)];
             }
             return filteredText;
         }

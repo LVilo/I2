@@ -5,57 +5,61 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:I2_TIK.ViewModels"
         mc:Ignorable="d"
-        Height="450" Width="800"
         Background="{DynamicResource PrimaryColorBackgroundWindow}"
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
         xmlns:draw="clr-namespace:LiveChartsCore.SkiaSharpView.Drawing.Geometries;assembly=LiveChartsCore.SkiaSharpView"
         xmlns:controls="clr-namespace:Controls"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Stretch"
         >
 
     <UserControl.DataContext>
         <local:LiveChartViewModel/>
     </UserControl.DataContext>
-    
-    
-    <Grid>
-        <DockPanel>
-            <Border BorderThickness="0,0,1,0" BorderBrush="LightGray">
-                <StackPanel Width="95">
-                    <Button Content="Параметры" Command="{Binding OpenParametersCommand}" IsEnabled="{Binding Enabled}"/>
-                    <Button Content="Старт" Command="{Binding StartCommand}" IsEnabled="{Binding Enabled}"/>
-                    <Button Content="Стоп" Command="{Binding StopCommand}"/>
-                    <Button Content="Тестирование" Command="{Binding TestCommand}" IsEnabled="{Binding Enabled}"/>
-                    <Button Content="Добавить точки" Command="{Binding EditCommand}" IsEnabled="{Binding Enabled}"/>
-                    <Button Content="Сохранить файл" Command="{Binding SaveFileCommand}" IsEnabled="{Binding Enabled}"/>
-                    <Button Content="Загрузить файл" Command="{Binding LoadFileCommand}" IsEnabled="{Binding Enabled}"/>
-                    <controls:UserTextBox Header="Амплитуда" Text="{Binding Amplitude}" TextFilterType="OnlyFloatAndSignMinus" IsEnabled="{Binding Enabled}"/>
-                </StackPanel>
-            </Border>
-            <Grid>
-                <!--<DockPanel Height="30" VerticalAlignment="Top">
+
+
+    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="95"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border BorderThickness="0,0,1,0" BorderBrush="LightGray" Grid.Column="0">
+            <StackPanel>
+                <Button Content="Параметры" Command="{Binding OpenParametersCommand}"/>
+                <Button Content="Калибровка" Command="{Binding StartCommand}"/>
+                <Button Content="Стоп" Command="{Binding StopCommand}"/>
+                <Button Content="Тестирование" Command="{Binding TestCommand}"/>
+                <Button Content="Добавить точки" Command="{Binding EditCommand}"/>
+                <Button Content="Сохранить файл" Command="{Binding SaveFileCommand}"/>
+                <Button Content="Загрузить файл" Command="{Binding LoadFileCommand}" />
+                <TextBlock Text="{Binding RemainingTime, StringFormat='Оставшееся время: {0}'}" TextWrapping="Wrap"/>
+                <!--<controls:UserTextBox Header="Амплитуда" Text="{Binding Amplitude}" TextFilterType="OnlyFloatAndSignMinus" IsEnabled="{Binding Enabled}"/>-->
+            </StackPanel>
+        </Border>
+        <Grid Grid.Column="1" >
+            <!--<DockPanel Height="30" VerticalAlignment="Top">
                     <Label Content="Файл:" />
                     <Label Content="{Binding FileName}"/>
                 </DockPanel>-->
-                <lvc:CartesianChart Series="{Binding Series, UpdateSourceTrigger=PropertyChanged}" ZoomMode="X" Margin="0,30,0,0">
-                    <!-- Оси X -->
-                    <lvc:CartesianChart.XAxes>
-                        <lvc:AxesCollection>
-                            <lvc:XamlAxis Labels="{Binding Labels}"
-                                          AxisName="Частота"/>
-                            <!-- Форматирование -->
-                        </lvc:AxesCollection>
-                    </lvc:CartesianChart.XAxes>
+            <lvc:CartesianChart Series="{Binding Series, UpdateSourceTrigger=PropertyChanged}" ZoomMode="X" Margin="0,30,0,0" MinWidth="300" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" EasingFunction="{x:Null}">
+                <!-- Оси X -->
+                <lvc:CartesianChart.XAxes>
+                    <lvc:AxesCollection>
+                        <lvc:XamlAxis Labels="{Binding Labels}"
+                                          AxisName="Частота (МГц)"/>
+                        <!-- Форматирование -->
+                    </lvc:AxesCollection>
+                </lvc:CartesianChart.XAxes>
 
-                    <!-- Оси Y -->
-                    <lvc:CartesianChart.YAxes>
-                        <lvc:AxesCollection>
-                            <!-- Ось для dBm (индекс 0) -->
-                            <lvc:XamlAxis AxisName="dBm" />
-                        </lvc:AxesCollection>
-                    </lvc:CartesianChart.YAxes>
-                </lvc:CartesianChart>
-            </Grid>
-        </DockPanel>
-        
+                <!-- Оси Y -->
+                <lvc:CartesianChart.YAxes>
+                    <lvc:AxesCollection>
+                        <!-- Ось для dBm (индекс 0) -->
+                        <lvc:XamlAxis AxisName="dBm" />
+                        <lvc:XamlAxis AxisName="СКЗ (В)" />
+                    </lvc:AxesCollection>
+                </lvc:CartesianChart.YAxes>
+            </lvc:CartesianChart>
+        </Grid>
     </Grid>
 </UserControl>
