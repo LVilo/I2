@@ -6,6 +6,7 @@ using ReactiveUI;
 using ReactiveUI.Primitives;
 using Service;
 using System.Reflection;
+using System.Windows.Media.Media3D;
 
 namespace ViewModels
 {
@@ -16,6 +17,7 @@ namespace ViewModels
         public static DevicesViewModel DevicesViewModel { get; } = new DevicesViewModel();
         public static LiveChartViewModel LiveChartViewModel { get; } = new LiveChartViewModel();
         public LogerViewModel LogerViewModel { get; } = LogerViewModel.Instance;
+
         public static string Version
         {
             get

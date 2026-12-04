@@ -29,7 +29,8 @@ namespace ViewModels.DevicesViewModels
         }
         protected override async Task<bool> OpenPort_abstract()
         {
-            PW = new LSI_PowerMeter();
+            double V0_RMS = PortItem is "USB0::33825::8198::CB5B4CD5::0::INSTR" ? 0.256d : 0.229d;
+            PW = new LSI_PowerMeter(V0_RMS);
             return await PW.Connect(PortItem);
         }
 

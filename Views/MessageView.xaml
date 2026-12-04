@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:I2_TIK.Views"
         mc:Ignorable="d"
-        Title="{Binding Title}" SizeToContent="WidthAndHeight" MaxWidth="400"
+        Title="Пароль" SizeToContent="WidthAndHeight" MaxWidth="400"
         xmlns:vm="clr-namespace:DialogViewModels"
         ResizeMode="NoResize">
     <Window.Resources>

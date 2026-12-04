@@ -88,7 +88,7 @@ namespace ViewModels.DevicesViewModels
                 IsEnabled = false;
                 if (string.IsNullOrEmpty(PortItem))
                 {
-                    throw new Exception($"Выбранный порт пуст. Повторно выберите порт для подключения устройства");
+                    throw new Exception($"Выбранный порт \"{PortItem}\" пуст. Повторно выберите порт для подключения устройства");
                 }
 
                 if (await IsOpened())

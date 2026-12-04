@@ -62,6 +62,16 @@ namespace Service
             await DialogService.ShowEditLiveChartAsync(vm);
             return vm.Parameters1;
         }
+        public static async Task<string> ShowPassword()
+        {
+            var vm = new PasswordViewModel();
+            try
+            {
+                await DialogService.ShowPasswordAsync(vm);
+            }
+            catch (Exception ex) { }
+            return vm.Password;
+        }
     }
 }
 

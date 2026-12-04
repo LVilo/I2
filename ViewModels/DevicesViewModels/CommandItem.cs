@@ -10,7 +10,7 @@ using ViewModels.DevicesViewModels;
 
 namespace ViewModels.DevicesViewModels
 {
-    public class CommandItem : ReactiveObject
+    public class CommandItem : ViewModelBase
     {
         private string _name;
         private ObservableCollection<CommandParameter> _parameters;

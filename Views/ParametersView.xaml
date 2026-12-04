@@ -24,6 +24,7 @@
         <local:UserTextBox Header="Начальная частота (МГц)" Text="{Binding StartingFreq}" TextFilterType="OnlyFloat"/>
         <local:UserTextBox Header="Конечная частота (МГц)" Text="{Binding EndingFreq}" TextFilterType="OnlyFloat"/>
         <local:UserTextBox Header="Шаг (МГц)" Text="{Binding Step}" TextFilterType="OnlyFloat"/>
+        <local:UserTextBox Header="Время калибровки" Text="{Binding TimeCalibrate}" IsEnabled="False"/>
         <Button Content="{Binding ConfirmText}" Margin="0,5,0,0" Command="{Binding ConfirmCommand}"/>
     </StackPanel>
 </Window>

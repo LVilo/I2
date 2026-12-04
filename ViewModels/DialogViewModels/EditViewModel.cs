@@ -92,7 +92,7 @@ namespace DialogViewModels
             double d2 = Convert.ToDouble(text[1]);
             return [d1, d2];
         }
-        protected override bool MethodAfterClickConfirm()
+        protected override async Task<bool> MethodAfterClickConfirm()
         {
             try
             {

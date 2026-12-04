@@ -36,7 +36,11 @@ namespace Service
             var dialog = new EditLiveChartView(); // должно быть WPF-окно
             await Show(dialog, vm);
         }
-
+        public async Task ShowPasswordAsync(DialogViewModel vm)
+        {
+            var dialog = new PasswordView(); // должно быть WPF-окно
+            await Show(dialog, vm);
+        }
         private async Task Show(Window dialog, DialogViewModel vm)
         {
             // Устанавливаем владельца и начальное позиционирование

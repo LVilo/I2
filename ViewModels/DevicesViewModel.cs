@@ -3,6 +3,7 @@ using Models;
 using Models.DevicesModel;
 using ReactiveUI;
 using ReactiveUI.Primitives;
+using Service;
 using ViewModels.DevicesViewModels;
 
 namespace ViewModels
@@ -21,6 +22,26 @@ namespace ViewModels
             UpdatesPortsCommand = ReactiveCommand.CreateFromTask(UpdatesPorts);
             PortsStorage.Load();
             UpdatesPorts().Wait();
+            OpenPorts();
+        }
+        public void OpenPorts()
+        {
+            try
+            {
+                if(string.IsNullOrEmpty(SG.PortItem)) SG.PortItem = "ASRL1::INSTR";
+                if (string.IsNullOrEmpty(PW1.PortItem)) PW1.PortItem = "USB0::33825::8198::CB5B4CD5::0::INSTR";
+                if (string.IsNullOrEmpty(PW2.PortItem)) PW2.PortItem = "USB0::33825::8198::5C591FF1::0::INSTR";
+                if (string.IsNullOrEmpty(Fan.PortItem)) Fan.PortItem = "ASRL2::INSTR";
+
+                SG.OpenPort();
+                PW1.OpenPort();
+                PW2.OpenPort();
+                Fan.OpenPort();
+            }
+            catch (Exception ex)
+            {
+                Dialog.ShowMessage(ex.Message);
+            }
         }
         public async Task UpdatesPorts()
         {

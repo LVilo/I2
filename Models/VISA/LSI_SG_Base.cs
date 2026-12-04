@@ -5,9 +5,33 @@ namespace LSI_CS_Controls.Production
 	public class LSI_SG_Base : VISA_Instrument
 	{
 		int attempt = 10;
-		public virtual void VISA_USER_Set_Freq(double xxMHz)
+		public const double MaxFrequency = 230d;// максимальная частота усилителя
+		public const double MinFrequency = 0.15d;// минимальная частота усилителя
+        private const double MaxAmpl = 13;
+        private const string Password = "ABCD";//легкий локальный пароль, для небольшой защиты оборудования(чтобы не превысили усиление для генератора и не сожгли измерители мощности)
+        public const double MaxPresetAmpitude = -10;
+        private double _MaxAmpitude = MaxPresetAmpitude;
+
+        public double MaxAmpitude
+        {
+            get => _MaxAmpitude;
+            private set
+            {
+                if (value > MaxAmpl) value = MaxAmpl;
+                _MaxAmpitude = value;
+            }
+        }
+        public async Task SetMaxAmlitude(double maxAmplitude, string password)
+        {
+            if (maxAmplitude > MaxPresetAmpitude && password != Password) throw new Exception("Неверный пароль");
+            MaxAmpitude = maxAmplitude;
+        }
+        public virtual void VISA_USER_Set_Freq(double xxMHz)
 		{
-			string text = "OUT:FREQ ";
+			if(xxMHz < MinFrequency) xxMHz = MinFrequency;
+			else if(xxMHz > MaxFrequency) xxMHz = MaxFrequency;
+
+            string text = "OUT:FREQ ";
 			text += xxMHz.ToString("").Replace(',', '.');
 			text += "\n";
 			for(int i = 0;i<attempt;i++)
@@ -26,7 +50,8 @@ namespace LSI_CS_Controls.Production
 
 		public virtual void VISA_USER_Set_Amplitude(double xxdBm)
 		{
-			string text = "OUT:AMPL ";
+            if (xxdBm > MaxAmpitude) xxdBm = MaxAmpitude;
+            string text = "OUT:AMPL ";
 			text += xxdBm.ToString("N2").Replace(',', '.');
 			text += "\n";
             for (int i = 0; i < attempt; i++)
